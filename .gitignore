@@ -1,0 +1,14 @@
+# Archivos de la base de datos local
+db.sqlite3
+
+# Entornos virtuales (si los usas)
+venv/
+env/
+
+# Archivos compilados de Python
+__pycache__/
+*.pyc
+
+# Archivos de la base de datos SQL (si no quieres subir el dump)
+# Si quieres que tu equipo tenga el dump, puedes omitir esta línea
+db_hospital.sql

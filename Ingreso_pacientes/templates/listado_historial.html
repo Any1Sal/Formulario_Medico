@@ -1,0 +1,204 @@
+{% load static %}
+{% include 'auto_logout_script.html' %}
+<!DOCTYPE html>
+    <html lang="es">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Historial Acciones</title>
+
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+            <style>
+                body {
+                    background: radial-gradient(circle at top, #1e1e1e, #121212);
+                    color: #fff;
+                    font-family: 'Segoe UI', sans-serif;
+                }
+                
+                header {
+                    /* Usaremos flexbox para alinear contenido */
+                    background: linear-gradient(90deg, #2a9d8f, #198754);
+                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+                }
+
+                .nav-link {
+                    /* Estilo base para todos los links de navegación, incluyendo el texto 'Conectado' */
+                    color: white !important;
+                    font-weight: 700;
+                    font-size: 1.15rem; /* Este es el tamaño base que quieres */
+                    padding: 0.75rem 1.5rem !important; 
+                    text-decoration: none; /* Asegurar que no tenga subrayado si se usa en un <a> */
+                }
+
+                .nav-link:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    border-radius: 70px;
+                }
+
+                .logout-btn {
+                    background-color: #dc3545 !important;
+                    border-radius: 70px;
+                    /* Mantenemos el padding un poco más compacto para el botón de cerrar sesión */
+                    padding: 0.5rem 1rem !important; 
+                    font-size: 1rem !important;
+                }
+
+                .logo {
+                    height: 70px;
+                }
+
+                /* Nuevo contenedor para la barra superior */
+                .top-bar-content {
+                    width: 100%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between; /* Distribuye espacio entre grupos */
+                    padding: 0 20px;
+                }
+                
+                /* Estilo para el grupo de menú y cerrar sesión */
+                .menu-group {
+                    display: flex;
+                    align-items: center;
+                }
+                
+                /* --- Estilos importados de formulario.html para el diseño de la tarjeta --- */
+
+                .form-card {
+                    background: #1c1f23; /* Fondo de la tarjeta */
+                    border-radius: 15px;
+                    box-shadow: 0 0 15px rgba(0, 0, 0, 0.6);
+                    padding: 2rem;
+                    margin-bottom: 2rem;
+                }
+
+                .section-title {
+                    background: #198754; /* Color de fondo del título */
+                    color: #fff;
+                    border-radius: 10px;
+                    padding: 0.6rem;
+                    margin-bottom: 1.5rem; /* Espaciado con la tabla */
+                    text-align: center;
+                    font-weight: 600;
+                    font-size: 1.5rem; /* Asegura un buen tamaño para el título de la tabla */
+                }
+
+                /* --- Estilos para la tabla --- */
+                .table-custom {
+                    --bs-table-bg: #2b2f33; /* Color de fondo de las filas de la tabla */
+                    --bs-table-color: #fff; /* Color del texto de la tabla */
+                    border-radius: 10px;
+                    overflow: hidden; /* Oculta el desbordamiento para que el border-radius se aplique */
+                    border-collapse: separate; /* Necesario para que el border-radius funcione */
+                    border-spacing: 0;
+                }
+                
+                .table-custom thead {
+                    background-color: #198754; /* Color de fondo de la cabecera */
+                    color: white;
+                    /* Estilo para que las esquinas superiores de la cabecera sean redondas */
+                    border-radius: 10px 10px 0 0;
+                }
+
+                .table-custom thead th {
+                    border-bottom: none; /* Eliminar la línea divisoria del encabezado si existe */
+                    padding: 1rem;
+                }
+
+                .table-custom tbody tr {
+                    border-top: 1px solid #444; /* Separador de filas */
+                }
+                
+                .table-custom tbody tr:hover {
+                    --bs-table-hover-bg: #f7f7f7c1; /* Efecto hover en filas */
+                }
+                /* Fin de estilos personalizados */
+
+            </style>
+        </head>
+
+        <body>
+            <header class="d-flex align-items-center py-3">
+                <div class="top-bar-content">
+                    
+                    <div class="d-flex align-items-center">
+                        <img src="{% static 'imagenes/logo_rancagua.png' %}" alt="Logo" class="logo me-3">
+                        <h1 class="text-white fw-bold mb-0" style="font-size: 1.5rem;">Historial de Acciones</h1>
+                    </div>
+
+                    <div class="menu-group">
+                        <span class="nav-link fw-bold">
+                            Conectado: {{ request.session.usuario_nombre }}
+                        </span>
+
+                        {% if request.session.usuario_tipo == 'ambulancia' %}
+                            <a class="nav-link" href="/menu/ambulancia/">Volver al Menú</a>
+                        {% elif request.session.usuario_tipo == 'hospital' %}
+                            <a class="nav-link" href="/menu/hospital/">Volver al Menú</a>
+                        {% elif request.session.usuario_tipo == 'admin' %}
+                            <a class="nav-link" href="/menu/admin/">Volver al Menú</a>
+                        {% endif %}
+
+                        <a class="nav-link logout-btn fw-bold" href="/cerrar_sesion/">Cerrar Sesión</a>
+                    </div>
+
+                </div>
+            </header>
+
+            <div class="container mt-4">
+                {% if r %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <strong>{{ r }}</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endif %}
+                
+                {% if r2 %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>{{ r2 }}</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endif %}  
+            
+                <div class="form-card">
+                    <div class="section-title">Historial de Acciones de Usuarios</div>
+
+                    {% if his %}
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle table-custom">
+                            <thead class="text-center">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>USUARIO</th>
+                                    <th>ACCIÓN</th>
+                                    <th>TABLA</th>
+                                    <th>FECHA y HORA</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-center">
+                                {% for x in his %}
+                                <tr>
+                                    <td>{{ x.id }}</td>
+                                    <td>{{ x.username }}</td>
+                                    <td>{{ x.descripcion_historial }}</td>
+                                    <td>{{ x.tabla_afectada_historial }}</td>
+                                    <td>{{ x.fecha_hora_historial }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% else %}
+                        <h2 class="text-danger text-center mt-5">
+                            No Hay Acciones Realizadas Para Presentar.
+                        </h2>
+                    {% endif %}
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        </body>
+    </html>

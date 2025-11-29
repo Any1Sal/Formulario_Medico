@@ -1,0 +1,156 @@
+{% load static %}
+{% include 'auto_logout_script.html' %}
+<!DOCTYPE html>
+    <html lang="es">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Menú Administrador</title>
+
+            <!-- Bootstrap -->
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+            <style>
+                header {
+                    background: linear-gradient(90deg, #2a9d8f, #198754);
+                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+                }
+
+                .nav-link {
+                    /* Estilo base para todos los links de navegación, incluyendo el texto 'Conectado' */
+                    color: white !important;
+                    font-weight: 700;
+                    font-size: 1.15rem; /* Este es el tamaño base que quieres */
+                    padding: 0.75rem 1.5rem !important; 
+                    text-decoration: none; /* Asegurar que no tenga subrayado si se usa en un <a> */
+                }
+
+                .nav-link:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    border-radius: 70px;
+                }
+
+                .logout-btn {
+                    background-color: #dc3545 !important;
+                    border-radius: 70px;
+                    /* Mantenemos el padding un poco más compacto para el botón de cerrar sesión */
+                    padding: 0.5rem 1rem !important; 
+                    font-size: 1rem !important;
+                }
+
+                .logo {
+                    height: 70px;
+                }
+
+                /* Nuevo contenedor para la barra superior */
+                .top-bar-content {
+                    width: 100%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between; /* Distribuye espacio entre grupos */
+                    padding: 0 20px;
+                }
+                
+                /* Estilo para el grupo de menú y cerrar sesión */
+                .menu-group {
+                    display: flex;
+                    align-items: center;
+                }
+
+                body {
+                    background: radial-gradient(circle at top, #1e1e1e, #121212);
+                    color: #fff;
+                    font-family: 'Segoe UI', sans-serif;
+                }
+
+                .menu-card {
+                    background: #1c1f23;
+                    border-radius: 15px;
+                    box-shadow: 0 0 15px rgba(0, 0, 0, 0.6);
+                    padding: 2rem;
+                }
+
+                .menu-section {
+                    border-top: 2px solid #198754;
+                    margin-top: 1.5rem;
+                    padding-top: 1.5rem;
+                }
+
+                .btn-menu {
+                    background-color: #198754;
+                    border: none;
+                    font-weight: 500;
+                    font-size: 1.1rem;
+                    padding: 12px;
+                    margin-bottom: 1rem;
+                    border-radius: 10px;
+                    transition: background-color 0.2s ease-in-out;
+                }
+
+                .btn-menu:hover {
+                    background-color: #157347;
+                }
+
+                .btn-danger {
+                    background-color: #b13a3a;
+                    border: none;
+                }
+
+                .btn-danger:hover {
+                    background-color: #942f2f;
+                }
+
+                h2 {
+                    font-size: 1.3rem;
+                    color: #b0b0b0;
+                    text-align: left;
+                    margin-bottom: 1rem;
+                }
+
+                hr {
+                    border-color: #2e2e2e;
+                }
+            </style>
+        </head>
+
+        <body>
+            <header class="d-flex align-items-center py-3">
+                <div class="top-bar-content">
+                    
+                    <div class="d-flex align-items-center">
+                        <img src="{% static 'imagenes/logo_rancagua.png' %}" alt="Logo" class="logo me-3">
+                        <h1 class="text-white fw-bold mb-0" style="font-size: 1.5rem;">Menu Administrador</h1>
+                    </div>
+
+                    <div class="menu-group">
+                        <span class="nav-link fw-bold">
+                            Conectado: {{ request.session.usuario_nombre }}
+                        </span>
+
+                        <a class="nav-link logout-btn fw-bold" href="/cerrar_sesion/">Cerrar Sesión</a>
+                    </div>
+
+                </div>
+            </header>
+
+            <div class="container mt-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="menu-card">
+                            <h2>Gestión Hospitalaria</h2>
+                            <a href="/formulario/" class="btn btn-menu w-100">Ir al Formulario</a>
+                            <a href="/listado/" class="btn btn-menu w-100">Listado de Pacientes</a>
+
+                            <div class="menu-section">
+                                <h2>Gestión de Usuarios</h2>
+                                <a href="/crearUsuario/" class="btn btn-menu w-100">Crear Usuario</a>
+                                <a href="/listadoUsuario/" class="btn btn-menu w-100">Listado de Usuarios</a>
+                                <a href="/listadoHistorial/" class="btn btn-menu w-100">Listado de Historial</a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </body>
+    </html>

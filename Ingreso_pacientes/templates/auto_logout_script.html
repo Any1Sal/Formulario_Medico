@@ -1,0 +1,50 @@
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+let inactivityTime = 0;
+let warningShown = false;
+const logoutUrl = "{% url 'cerrar_sesion' %}";
+
+function resetTimer() {
+    inactivityTime = 0;
+
+    if (warningShown) {
+        warningShown = false;
+        Swal.close();
+    }
+}
+
+document.addEventListener("mousemove", resetTimer);
+document.addEventListener("keydown", resetTimer);
+document.addEventListener("click", resetTimer);
+document.addEventListener("scroll", resetTimer);
+
+setInterval(() => {
+    inactivityTime++;
+
+    if (inactivityTime >= 60 && !warningShown) {  // 1 minuto sin actividad
+        warningShown = true;
+        showWarning();
+    }
+
+    if (inactivityTime >= 120) {  // 2 minutos → cerrar sesión
+        window.location.href = logoutUrl;
+    }
+}, 1000);
+
+function showWarning() {
+    Swal.fire({
+        title: "¿Sigues ahí?",
+        text: "No detecté actividad. Se cerrará la sesión en 1 minuto.",
+        icon: "warning",
+        confirmButtonText: "Sí, estoy aquí",
+        confirmButtonColor: "#1E8D63",
+        allowOutsideClick: false,
+        allowEscapeKey: false
+    }).then(result => {
+        if (result.isConfirmed) {
+            resetTimer();
+        }
+    });
+}
+</script>

@@ -1,0 +1,192 @@
+{% load static %}
+{% include 'auto_logout_script.html' %}
+<!DOCTYPE html>
+    <html lang="es">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Último Registro</title>
+
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+            <style>
+                header {
+                    /* Usaremos flexbox para alinear contenido */
+                    background: linear-gradient(90deg, #2a9d8f, #198754);
+                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+                }
+
+                .nav-link {
+                    /* Estilo base para todos los links de navegación, incluyendo el texto 'Conectado' */
+                    color: white !important;
+                    font-weight: 700;
+                    font-size: 1.15rem; /* Este es el tamaño base que quieres */
+                    padding: 0.75rem 1.5rem !important; 
+                    text-decoration: none; /* Asegurar que no tenga subrayado si se usa en un <a> */
+                }
+
+                .nav-link:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    border-radius: 70px;
+                }
+
+                .logout-btn {
+                    background-color: #dc3545 !important;
+                    border-radius: 70px;
+                    /* Mantenemos el padding un poco más compacto para el botón de cerrar sesión */
+                    padding: 0.5rem 1rem !important; 
+                    font-size: 1rem !important;
+                }
+
+                .logo {
+                    height: 70px;
+                }
+
+                /* Nuevo contenedor para la barra superior */
+                .top-bar-content {
+                    width: 100%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between; /* Distribuye espacio entre grupos */
+                    padding: 0 20px;
+                }
+                
+                /* Estilo para el grupo de menú y cerrar sesión */
+                .menu-group {
+                    display: flex;
+                    align-items: center;
+                }
+
+                body {
+                    background: radial-gradient(circle at top, #1e1e1e, #121212);
+                    color: #fff;
+                    font-family: 'Segoe UI', sans-serif;
+                }
+
+                .btn-menu {
+                    color: white !important;
+                    font-weight: 700;
+                    font-size: 1.15rem;
+                }
+
+                .record-card {
+                    background: #1c1f23;
+                    border-radius: 15px;
+                    padding: 1.5rem;
+                    margin-bottom: 2rem;
+                    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+                }
+
+                .record-header {
+                    background-color: #198754;
+                    border-radius: 10px;
+                    padding: 0.8rem 1rem;
+                    margin-bottom: 1rem;
+                }
+
+                .record-section {
+                    background-color: #2b2f33;
+                    padding: 0.8rem 1rem;
+                    border-radius: 10px;
+                    margin-bottom: 1rem;
+                }
+
+                .record-section strong { color: #90ee90; }
+
+                .btn-warning { background-color: #d39e00; border: none; }
+                .btn-warning:hover { background-color: #b8860b; }
+
+                .btn-danger { background-color: #b13a3a; border: none; }
+                .btn-danger:hover { background-color: #942f2f; }
+
+                .btn-success { background-color: #198754; border: none; }
+                .btn-success:hover { background-color: #157347; }
+
+            </style>
+        </head>
+
+        <body>
+            <header class="d-flex align-items-center py-3">
+                <div class="top-bar-content">
+                    
+                    <div class="d-flex align-items-center">
+                        <img src="{% static 'imagenes/logo_rancagua.png' %}" alt="Logo" class="logo me-3">
+                        <h1 class="text-white fw-bold mb-0" style="font-size: 1.5rem;">Ultimo Paciente Registrado</h1>
+                    </div>
+
+                    <div class="menu-group">
+                        <span class="nav-link fw-bold">
+                            Conectado: {{ request.session.usuario_nombre }}
+                        </span>
+
+                        {% if request.session.usuario_tipo == 'ambulancia' %}
+                            <a class="nav-link" href="/menu/ambulancia/">Volver al Menú</a>
+                        {% elif request.session.usuario_tipo == 'hospital' %}
+                            <a class="nav-link" href="/menu/hospital/">Volver al Menú</a>
+                        {% elif request.session.usuario_tipo == 'admin' %}
+                            <a class="nav-link" href="/menu/admin/">Volver al Menú</a>
+                        {% endif %}
+
+                        <a class="nav-link logout-btn fw-bold" href="/cerrar_sesion/">Cerrar Sesión</a>
+                    </div>
+
+                </div>
+            </header>
+
+            <div class="container mt-4">
+                {% if pacientes %}
+                    
+                    <div class="record-card">
+
+                        <div class="record-header">
+                            <h3>{{ pacientes.nom }} <span class="fw-light">({{ pacientes.rut }})</span></h3>
+
+                            <div class="d-flex gap-2 mt-3">
+                                <a href="/modificarPaciente/{{ pacientes.id }}" class="btn btn-warning flex-fill">✏️ Modificar</a>
+                            </div>
+                        </div>
+
+                        <div class="record-section">
+                            <p><strong>Género:</strong> {{ pacientes.gen }}</p>
+                            <p><strong>Edad:</strong> {{ pacientes.eda }}</p>
+                            <p><strong>Previsión:</strong> {{ pacientes.pre }}</p>
+                        </div>
+
+                        <div class="record-section">
+                            <p><strong>Motivo de consulta:</strong> {{ pacientes.mot }}</p>
+                            <p><strong>Fecha y hora:</strong> {{ pacientes.fec }}</p>
+                            <p><strong>Tipo de accidente:</strong> {{ pacientes.acc }}</p>
+                        </div>
+
+                        <div class="record-section">
+                            <p><strong>Comorbilidades:</strong> {{ pacientes.com }}</p>
+                            <p><strong>Antecedentes:</strong> {{ pacientes.ant }}</p>
+                            <p><strong>Alergias:</strong> {{ pacientes.ale }}</p>
+                        </div>
+
+                        <div class="record-section">
+                            <p><strong>Funcionalidad:</strong> {{ pacientes.fun }}</p>
+                            <p><strong>Prestación requerida:</strong> {{ pacientes.prr }}</p>
+                        </div>
+
+                        <div class="record-section">
+                            <p><strong>FR:</strong> {{ pacientes.fr }} | <strong>PA:</strong> {{ pacientes.pa }} | <strong>PAM:</strong> {{ pacientes.pam }}</p>
+                            <p><strong>SatO₂:</strong> {{ pacientes.sat }} | <strong>FioO₂:</strong> {{ pacientes.fio }}</p>
+                            <p><strong>FC:</strong> {{ pacientes.fc }} | <strong>T°:</strong> {{ pacientes.tem }} | <strong>HGT:</strong> {{ pacientes.hgt }}</p>
+                        </div>
+
+                        {% if p.cmt %}
+                        <div class="record-section">
+                            <p><strong>Comentario:</strong> {{ pacientes.cmt }}</p>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                    
+                {% else %}
+                    <h3 class="text-center text-danger mt-5">No hay pacientes registrados</h3>
+                {% endif %}
+            </div>
+
+        </body>
+    </html>

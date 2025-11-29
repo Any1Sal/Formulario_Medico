@@ -1,0 +1,164 @@
+{% load static %}
+{% include 'auto_logout_script.html' %}
+<!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Listado de Usuarios</title>
+
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+            <style>
+                header {
+                    /* Usaremos flexbox para alinear contenido */
+                    background: linear-gradient(90deg, #2a9d8f, #198754);
+                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+                }
+
+                .nav-link {
+                    /* Estilo base para todos los links de navegación, incluyendo el texto 'Conectado' */
+                    color: white !important;
+                    font-weight: 700;
+                    font-size: 1.15rem; /* Este es el tamaño base que quieres */
+                    padding: 0.75rem 1.5rem !important; 
+                    text-decoration: none; /* Asegurar que no tenga subrayado si se usa en un <a> */
+                }
+
+                .nav-link:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    border-radius: 70px;
+                }
+
+                .logout-btn {
+                    background-color: #dc3545 !important;
+                    border-radius: 70px;
+                    /* Mantenemos el padding un poco más compacto para el botón de cerrar sesión */
+                    padding: 0.5rem 1rem !important; 
+                    font-size: 1rem !important;
+                }
+
+                .logo {
+                    height: 70px;
+                }
+
+                /* Nuevo contenedor para la barra superior */
+                .top-bar-content {
+                    width: 100%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between; /* Distribuye espacio entre grupos */
+                    padding: 0 20px;
+                }
+                
+                /* Estilo para el grupo de menú y cerrar sesión */
+                .menu-group {
+                    display: flex;
+                    align-items: center;
+                }
+                
+                body {
+                    background: radial-gradient(circle at top, #1e1e1e, #121212);
+                    color: #fff;
+                    font-family: 'Segoe UI', sans-serif;
+                }
+                
+                .user-card {
+                    background: #1c1f23;
+                    border-radius: 15px;
+                    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+                    padding: 1.5rem;
+                    margin-bottom: 1.5rem;
+                }
+
+                .user-header {
+                    background-color: #198754;
+                    border-radius: 10px;
+                    padding: 0.8rem 1rem;
+                    margin-bottom: 1rem;
+                }
+
+                .user-header h3 {
+                    margin: 0; font-size: 1.3rem; color: #fff;
+                }
+
+                .btn-warning { background-color: #d39e00; border: none; }
+                .btn-warning:hover { background-color: #b8860b; }
+
+                .btn-danger { background-color: #b13a3a; border: none; }
+                .btn-danger:hover { background-color: #942f2f; }
+
+                .btn-success { background-color: #198754; border: none; }
+                .btn-success:hover { background-color: #157347; }
+
+                .no-data { color: #ff6b6b; text-align: center; margin-top: 3rem; }
+            </style>
+        </head>
+
+        <body>
+            <header class="d-flex align-items-center py-3">
+                <div class="top-bar-content">
+                    
+                    <div class="d-flex align-items-center">
+                        <img src="{% static 'imagenes/logo_rancagua.png' %}" alt="Logo" class="logo me-3">
+                        <h1 class="text-white fw-bold mb-0" style="font-size: 1.5rem;">Listado de Usuarios</h1>
+                    </div>
+
+                    <div class="menu-group">
+                        <span class="nav-link fw-bold">
+                            Conectado: {{ request.session.usuario_nombre }}
+                        </span>
+
+                        {% if request.session.usuario_tipo == 'ambulancia' %}
+                            <a class="nav-link" href="/menu/ambulancia/">Volver al Menú</a>
+                        {% elif request.session.usuario_tipo == 'hospital' %}
+                            <a class="nav-link" href="/menu/hospital/">Volver al Menú</a>
+                        {% elif request.session.usuario_tipo == 'admin' %}
+                            <a class="nav-link" href="/menu/admin/">Volver al Menú</a>
+                        {% endif %}
+
+                        <a class="nav-link logout-btn fw-bold" href="/cerrar_sesion/">Cerrar Sesión</a>
+                    </div>
+
+                </div>
+            </header>
+
+            <div class="container mt-4">
+
+                <form method="get" action="{% url 'buscar_usuarios' %}" class="mb-4 d-flex" style="gap: 10px;">
+                    <input 
+                        type="text" 
+                        name="buscar"
+                        class="form-control"
+                        placeholder="Buscar por RUT..."
+                        value="{{ request.GET.buscar }}"
+                    >
+                    <button type="submit" class="btn btn-success">Buscar</button>
+
+                    <a href="{% url 'buscar_usuarios' %}" class="btn btn-secondary">🔄Quitar Filtro</a>
+                </form>
+
+                {% if usuarios %}
+                    {% for u in usuarios %}
+                    <div class="user-card">
+                        <div class="user-header">
+                            <h3>{{ u.nombre }}</h3>
+                            <div class="d-flex gap-2 mt-3">
+                                <a href="/modificarUsuario/{{ u.id }}" class="btn btn-warning flex-fill">✏️ Modificar</a>
+                                <a href="/eliminarUsuario/{{ u.id }}" class="btn btn-danger flex-fill"
+                                onclick="return confirm('¿Seguro?')">🗑️ Eliminar</a>
+                            </div>
+                        </div>
+
+                        <p><strong>RUT:</strong> {{ u.rut }}</p>
+                        <p><strong>Correo:</strong> {{ u.correo }}</p>
+                        <p><strong>Tipo:</strong> {{ u.tipo }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-data">No hay usuarios registrados</div>
+                {% endif %}
+            </div>
+
+        </body>
+    </html>

@@ -1,0 +1,236 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Listado de Pacientes</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+        <style>
+            body {
+                background: radial-gradient(circle at top, #1e1e1e, #121212);
+                color: #fff;
+                font-family: 'Segoe UI', sans-serif;
+            }
+
+            header {
+                /* Usaremos flexbox para alinear contenido */
+                background: linear-gradient(90deg, #2a9d8f, #198754);
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            }
+
+            .nav-link {
+                /* Estilo base para todos los links de navegación, incluyendo el texto 'Conectado' */
+                color: white !important;
+                font-weight: 700;
+                font-size: 1.15rem; /* Este es el tamaño base que quieres */
+                padding: 0.75rem 1.5rem !important; 
+                text-decoration: none; /* Asegurar que no tenga subrayado si se usa en un <a> */
+            }
+
+            .nav-link:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+                border-radius: 70px;
+            }
+
+            .logout-btn {
+                background-color: #dc3545 !important;
+                border-radius: 70px;
+                /* Mantenemos el padding un poco más compacto para el botón de cerrar sesión */
+                padding: 0.5rem 1rem !important; 
+                font-size: 1rem !important;
+            }
+
+            .logo { height: 70px; margin-right: 10px; }
+
+            .top-bar-content {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between; /* Distribuye espacio entre grupos */
+                padding: 0 20px;
+            }
+
+            /* Estilo para el grupo de menú y cerrar sesión */
+            .menu-group {
+                display: flex;
+                align-items: center;
+            }
+
+            .section {
+                background-color: #2b2f33;
+                border-radius: 10px;
+                padding: 0.8rem 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .section strong { color: #90ee90; }
+
+            .btn-warning { background-color: #d39e00; border: none; }
+            .btn-warning:hover { background-color: #b8860b; }
+
+            .btn-danger { background-color: #b13a3a; border: none; }
+            .btn-danger:hover { background-color: #942f2f; }
+
+            .btn-success { background-color: #198754; border: none; }
+            .btn-success:hover { background-color: #157347; }
+
+            .no-data {
+                color: #ff6b6b;
+                text-align: center;
+                font-size: 1.3rem;
+                margin-top: 3rem;
+            }
+
+            .accordion-item {
+                border: none !important;
+            }
+        </style>
+    </head>
+
+    <body>
+        <header class="d-flex align-items-center py-3">
+            <div class="top-bar-content">
+                
+                <div class="d-flex align-items-center">
+                    <img src="{% static 'imagenes/logo_rancagua.png' %}" alt="Logo" class="logo me-3">
+                    <h1 class="text-white fw-bold mb-0" style="font-size: 1.5rem;">Listado de Pacientes</h1>
+                </div>
+
+                <div class="menu-group">
+                    <span class="nav-link fw-bold">
+                        Conectado: {{ request.session.usuario_nombre }}
+                    </span>
+
+                    {% if request.session.usuario_tipo == 'ambulancia' %}
+                        <a class="nav-link" href="/menu/ambulancia/">Volver al Menú</a>
+                    {% elif request.session.usuario_tipo == 'hospital' %}
+                        <a class="nav-link" href="/menu/hospital/">Volver al Menú</a>
+                    {% elif request.session.usuario_tipo == 'admin' %}
+                        <a class="nav-link" href="/menu/admin/">Volver al Menú</a>
+                    {% endif %}
+
+                    <a class="nav-link logout-btn fw-bold" href="/cerrar_sesion/">Cerrar Sesión</a>
+                </div>
+
+            </div>
+        </header>
+
+        <div class="container mt-4">
+
+            <!-- Buscador -->
+            <form method="get" action="{% url 'buscar_pacientes' %}" class="mb-4 d-flex" style="gap: 10px;">
+                <input 
+                    type="text" 
+                    name="buscar"
+                    class="form-control"
+                    placeholder="Buscar por RUT..."
+                    value="{{ request.GET.buscar }}"
+                >
+                <button type="submit" class="btn btn-success">Buscar</button>
+                <a href="?desconocidos=1" class="btn btn-warning">🕵️ Mostrar Desconocidos</a>
+                <a href="{% url 'buscar_pacientes' %}" class="btn btn-secondary">🔄 Quitar Filtro</a>
+            </form>
+
+            <!-- LISTADO EN ACORDEÓN -->
+            {% if pacientes %}
+            <div class="accordion" id="accordionPacientes">
+
+                {% for p in pacientes %}
+                <div class="accordion-item bg-dark text-white mb-3" style="border-radius: 15px; overflow: hidden;">
+
+                    <!-- HEADER DEL ACORDEÓN -->
+                    <h2 class="accordion-header" id="heading{{ p.id }}">
+                        <div class="d-flex align-items-center justify-content-between p-3"
+                            style="background:#198754; border-radius: 10px; cursor:pointer;"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapse{{ p.id }}"
+                            aria-expanded="false"
+                            aria-controls="collapse{{ p.id }}"
+                        >
+                            <div style="font-size:1.2rem;">
+                                {{ p.nom }}
+                                <span class="fw-light">({{ p.rut }})</span>
+                            </div>
+
+                        </div>
+                    </h2>
+
+                    <!-- CONTENIDO DEL ACORDEÓN -->
+                    <div
+                        id="collapse{{ p.id }}"
+                        class="accordion-collapse collapse"
+                        aria-labelledby="heading{{ p.id }}"
+                        data-bs-parent="#accordionPacientes"
+                    >
+                        <div class="accordion-body" style="background:#1c1f23;">
+
+                            <!-- BOTONES -->
+                            <div class="d-flex gap-3 mb-3">
+                                <a href="/modificarPaciente/{{ p.id }}" class="btn btn-warning w-100" style="font-size:1rem; padding:10px 0;">
+                                    ✏️Modificar
+                                </a>
+                                <a href="/exportarPaciente/{{ p.id }}" class="btn btn-primary w-100" style="font-size:1rem; padding:10px 0;">
+                                    📝Exportar
+                                </a>
+                                <a href="/eliminarPaciente/{{ p.id }}" class="btn btn-danger w-100" style="font-size:1rem; padding:10px 0;"
+                                onclick="return confirm('¿Seguro que deseas eliminar este paciente?');">
+                                    🗑️Eliminar
+                                </a>
+                            </div>
+
+                            <div class="section">
+                                <p><strong>Género:</strong> {{ p.gen }}</p>
+                                <p><strong>Edad:</strong> {{ p.eda }}</p>
+                                <p><strong>Previsión:</strong> {{ p.pre }}</p>
+                            </div>
+
+                            <div class="section">
+                                <p><strong>Motivo de consulta:</strong> {{ p.mot }}</p>
+                                <p><strong>Fecha y hora:</strong> {{ p.fec }}</p>
+                                <p><strong>Tipo de accidente:</strong> {{ p.acc }}</p>
+                            </div>
+
+                            <div class="section">
+                                <p><strong>Comorbilidades:</strong> {{ p.com }}</p>
+                                <p><strong>Antecedentes:</strong> {{ p.ant }}</p>
+                                <p><strong>Alergias:</strong> {{ p.ale }}</p>
+                            </div>
+
+                            <div class="section">
+                                <p><strong>Funcionalidad:</strong> {{ p.fun }}</p>
+                                <p><strong>Prestación requerida:</strong> {{ p.prr }}</p>
+                            </div>
+
+                            <div class="section">
+                                <p><strong>FR:</strong> {{ p.fr }} | <strong>PA:</strong> {{ p.pa }} | <strong>PAM:</strong> {{ p.pam }}</p>
+                                <p><strong>SatO₂:</strong> {{ p.sat }} | <strong>FioO₂:</strong> {{ p.fio }}</p>
+                                <p><strong>FC:</strong> {{ p.fc }} | <strong>T°:</strong> {{ p.tem }} | <strong>HGT:</strong> {{ p.hgt }}</p>
+                            </div>
+
+                            {% if p.cmt %}
+                            <div class="section">
+                                <p><strong>Comentario:</strong> {{ p.cmt }}</p>
+                            </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+                <div class="no-data">No hay pacientes registrados</div>
+            {% endif %}
+        </div>
+
+        <!-- BOOTSTRAP JS (necesario para que el acordeón funcione) -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    </body>
+</html>
